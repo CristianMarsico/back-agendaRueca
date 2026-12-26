@@ -1,5 +1,5 @@
 const express = require('express');
-const { getAllConsultas, getConsultaById, saveConsulta, deleteConsulta } = require('../services/consultasService');
+const { getAllConsultas, getConsultaById, saveConsulta, deleteConsulta, normalizarEstado } = require('../services/consultasService');
 
 const router = express.Router();
 
@@ -45,7 +45,7 @@ router.patch('/:id/estado', async (req, res, next) => {
   try {
     const existing = await getConsultaById(req.params.id);
     if (!existing) return res.status(404).json({ error: 'Consulta no encontrada' });
-    const id = await saveConsulta({ ...existing, status: req.body.estado || req.body.status });
+    const id = await saveConsulta({ ...existing, estado: normalizarEstado(req.body.estado ?? req.body.status) });
     res.json(await getConsultaById(id));
   } catch (error) {
     next(error);
